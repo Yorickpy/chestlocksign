@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
@@ -83,6 +84,16 @@ public class SimpleServerMod implements ModInitializer {
         registerChestOpenDebugEvent();
         registerBlockBreakProtection();
         registerOwnerSignWatch();
+        registerServerLifecycle();
+    }
+
+    private static void registerServerLifecycle() {
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            ownerSignWatches.clear();
+            lastLockedMessageTicks.clear();
+            debugLockedChest = false;
+            messages = Messages.load();
+        });
     }
 
     private static void registerLanguageCommand() {

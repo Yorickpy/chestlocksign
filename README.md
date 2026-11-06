@@ -1,6 +1,8 @@
 # Chest SignLock
 
-Chest SignLock is a server-side Fabric mod for Minecraft 26.3. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
+Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.3. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
+
+Install it on the host only. It works on dedicated servers as well as singleplayer worlds shared through LAN or e4mc. Joining players do not need Chest SignLock or Fabric API on their own clients.
 
 ## Features
 
@@ -58,7 +60,7 @@ Build the mod:
 The jar is generated in:
 
 ```text
-build/libs/chest-locksign-0.2.1.jar
+build/libs/chest-locksign-0.2.2.jar
 ```
 
 For the local server workflow used during development:
@@ -81,6 +83,8 @@ That script builds the mod and copies the jar to `../../mods`.
 ## Notes
 
 The mod id is still `local_server_mod` to keep existing stored sign attachments compatible with current worlds. The config folder is `ChestLockSign` for easier server administration.
+
+For singleplayer, LAN and e4mc, install the mod and Fabric API in the host's client instance. Protection logic runs on the integrated server and remains authoritative for every connected player.
 
 ## License
 
