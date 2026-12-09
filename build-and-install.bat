@@ -3,8 +3,13 @@ setlocal
 
 cd /d "%~dp0"
 
-set "SERVER_MODS_DIR=..\..\mods"
-set "MOD_JAR=build\libs\chest-locksign-0.2.2.jar"
+if "%~1"=="" (
+  echo Usage: build-and-install.bat "path-to-server-mods"
+  exit /b 1
+)
+
+set "SERVER_MODS_DIR=%~f1"
+set "MOD_JAR=build\libs\chest-locksign-0.2.3.jar"
 
 if not defined JAVA_HOME (
   set "JAVA_HOME=%USERPROFILE%\.jdks\temurin-25"
@@ -29,6 +34,7 @@ if not exist "%SERVER_MODS_DIR%" (
 )
 
 copy /Y "%MOD_JAR%" "%SERVER_MODS_DIR%\"
+if errorlevel 1 exit /b 1
 
 echo.
 echo Mod installe dans %SERVER_MODS_DIR%.

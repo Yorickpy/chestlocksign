@@ -6,6 +6,7 @@
     "DoorBlockMixin",
     "ExplosionImplMixin",
     "HopperBlockEntityMixin",
+    "InsertIntoContainerDispenseBehaviorMixin",
     "MoveItemsTaskMixin",
     "PistonBlockMixin",
     "PistonHandlerMixin"

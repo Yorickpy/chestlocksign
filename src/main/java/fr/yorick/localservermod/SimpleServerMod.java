@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -32,7 +34,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -99,7 +100,7 @@ public class SimpleServerMod implements ModInitializer {
     private static void registerLanguageCommand() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("chestlocklang")
-                .requires(SimpleServerMod::canUseLanguageCommand)
+                .requires(PermissionPredicates.custom(SimpleServerMod::canUseAdminCommand, false))
                 .then(Commands.literal("fr")
                     .executes(context -> setLanguage(context.getSource(), "fr")))
                 .then(Commands.literal("en")
@@ -107,7 +108,12 @@ public class SimpleServerMod implements ModInitializer {
         );
     }
 
-    private static boolean canUseLanguageCommand(CommandSourceStack source) {
+    private static boolean canUseAdminCommand(PermissionContext context) {
+        CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+        if (source == null) {
+            return false;
+        }
+
         ServerPlayer player = source.getPlayer();
         return player == null || canBypassLocks(player);
     }
@@ -138,7 +144,7 @@ public class SimpleServerMod implements ModInitializer {
     private static void registerDebugCommand() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("chestlockdebug")
-                .requires(SimpleServerMod::canUseLanguageCommand)
+                .requires(PermissionPredicates.custom(SimpleServerMod::canUseAdminCommand, false))
                 .executes(context -> toggleDebugMode(context.getSource())))
         );
     }
@@ -377,7 +383,7 @@ public class SimpleServerMod implements ModInitializer {
             return isLockableBlock(world.getBlockState(attachedPos)) ? attachedPos : null;
         }
 
-        if (signState.getBlock() instanceof SignBlock) {
+        if (signState.getBlock() instanceof StandingSignBlock) {
             BlockPos belowPos = signPos.below();
             return isLockableBlock(world.getBlockState(belowPos)) ? belowPos : null;
         }
@@ -683,7 +689,7 @@ public class SimpleServerMod implements ModInitializer {
 
         BlockPos topSignPos = lockablePos.above();
         BlockState topSignState = world.getBlockState(topSignPos);
-        if (topSignState.getBlock() instanceof SignBlock) {
+        if (topSignState.getBlock() instanceof StandingSignBlock) {
             signs.add(new AttachedSignInfo(topSignPos, readSignLines(world, topSignPos), readSignUserUuids(world, topSignPos)));
         }
 

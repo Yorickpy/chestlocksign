@@ -1,6 +1,6 @@
 # Chest SignLock
 
-Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.3. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
+Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.4. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
 
 Install it on the host only. It works on dedicated servers as well as singleplayer worlds shared through LAN or e4mc. Joining players do not need Chest SignLock or Fabric API on their own clients.
 
@@ -14,7 +14,7 @@ Install it on the host only. It works on dedicated servers as well as singleplay
 - Unauthorized players cannot open protected blocks, edit protected signs or break protected blocks.
 - Operators can bypass player-facing protections.
 - Explosions cannot destroy protected blocks or their attached signs.
-- Hoppers, hopper minecarts and copper golems cannot access protected inventories unless an attached sign contains `[Redstone]`.
+- Hoppers, hopper minecarts and copper golems cannot access protected inventories unless an attached sign contains `[Redstone]`. Droppers also respect this setting when inserting items.
 - Redstone cannot open protected doors unless an attached sign contains `[Redstone]`.
 - Optional debug mode logs who opened a protected block, how many signs are attached and which users are authorized.
 - Built-in French and English messages.
@@ -60,16 +60,16 @@ Build the mod:
 The jar is generated in:
 
 ```text
-build/libs/chest-locksign-0.2.2.jar
+build/libs/chest-locksign-0.2.3.jar
 ```
 
 For the local server workflow used during development:
 
 ```powershell
-.\build-and-install.bat
+.\build-and-install.bat "C:\path\to\server\mods"
 ```
 
-That script builds the mod and copies the jar to `../../mods`.
+That script builds the mod and copies the jar to the server's `mods` folder supplied as an argument.
 
 ## Project Structure
 
