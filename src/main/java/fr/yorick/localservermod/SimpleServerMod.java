@@ -404,6 +404,13 @@ public class SimpleServerMod implements ModInitializer {
         return isExplosionProtected(world, pos);
     }
 
+    public static boolean canPreviewContainer(ServerPlayer player, Level world, BlockPos pos) {
+        return !isLockableBlock(world.getBlockState(pos))
+            || getAttachedSigns(world, pos).stream()
+                .filter(AttachedSignInfo::isPrivate)
+                .allMatch(sign -> sign.isPreviewOwner(player));
+    }
+
     public static boolean isAutomationProtectedInventory(Level world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         if (!isAutomationLockableInventory(state)) {
@@ -905,6 +912,13 @@ public class SimpleServerMod implements ModInitializer {
 
         private String ownerName() {
             return lines.size() >= 2 ? lines.get(1) : "";
+        }
+
+        private boolean isPreviewOwner(ServerPlayer player) {
+            String ownerUuid = userUuids.get(normalizePlayerName(ownerName()));
+            return ownerUuid != null
+                ? player.getUUID().toString().equalsIgnoreCase(ownerUuid)
+                : ownerName().equalsIgnoreCase(player.getName().getString());
         }
 
         private boolean isOwner(ServerPlayer player) {

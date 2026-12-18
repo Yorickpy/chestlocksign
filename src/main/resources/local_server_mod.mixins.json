@@ -8,7 +8,10 @@
     "HopperBlockEntityMixin",
     "MoveItemsTaskMixin",
     "PistonBlockMixin",
-    "PistonHandlerMixin"
+    "PistonHandlerMixin",
+    "BlockEntityTagQueryMixin",
+    "ServuxBlockEntityPreviewMixin",
+    "ServuxBulkPreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 1
