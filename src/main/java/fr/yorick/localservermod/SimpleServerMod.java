@@ -20,6 +20,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.Container;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -175,7 +177,9 @@ public class SimpleServerMod implements ModInitializer {
             hydrateSignUuidsForPlayer(world, attachedSigns, serverPlayer);
             attachedSigns = getAttachedSigns(world, targetPos);
             boolean locked = isPrivateChest(attachedSigns);
-            boolean authorized = !locked || canBypassLocks(serverPlayer) || hasAccessToChest(attachedSigns, serverPlayer);
+            boolean authorized = locked
+                ? canBypassLocks(serverPlayer) || hasAccessToChest(attachedSigns, serverPlayer)
+                : shopAllows(world, targetPos, serverPlayer.getUUID());
 
             if (!authorized) {
                 sendLockedChestMessage(serverPlayer, messages.chestLocked());
@@ -263,6 +267,11 @@ public class SimpleServerMod implements ModInitializer {
                 return true;
             }
 
+            if (blockEntity instanceof ShopLink shop && pos.below().equals(shop.chestLock$stockPos())
+                && shop.chestLock$ownerId() != null && !player.getUUID().equals(shop.chestLock$ownerId())) {
+                return false;
+            }
+
             if (isProtectedDoorSupport(world, pos)) {
                 if (player instanceof ServerPlayer serverPlayer && canBypassLocks(serverPlayer)) {
                     return true;
@@ -272,6 +281,13 @@ public class SimpleServerMod implements ModInitializer {
                     sendLockedChestMessage(serverPlayer, messages.chestBreakLocked());
                 }
 
+                return false;
+            }
+
+            if (!shopAllows(world, pos, player.getUUID()) && !isPrivateChest(getAttachedSigns(world, pos))) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    sendLockedChestMessage(serverPlayer, messages.chestBreakLocked());
+                }
                 return false;
             }
 
@@ -386,6 +402,9 @@ public class SimpleServerMod implements ModInitializer {
     }
 
     public static boolean isExplosionProtected(Level world, BlockPos pos) {
+        if (world.getBlockEntity(pos) instanceof ShopLink shop && pos.below().equals(shop.chestLock$stockPos())) {
+            return true;
+        }
         BlockState state = world.getBlockState(pos);
 
         if (isProtectedDoorSupport(world, pos)) {
@@ -393,7 +412,7 @@ public class SimpleServerMod implements ModInitializer {
         }
 
         if (isLockableBlock(state)) {
-            return isPrivateChest(getAttachedSigns(world, pos));
+            return !shopAllows(world, pos, null) || isPrivateChest(getAttachedSigns(world, pos));
         }
 
         BlockPos attachedLockablePos = getLockablePosForAttachedSign(world, pos, state);
@@ -405,10 +424,45 @@ public class SimpleServerMod implements ModInitializer {
     }
 
     public static boolean canPreviewContainer(ServerPlayer player, Level world, BlockPos pos) {
-        return !isLockableBlock(world.getBlockState(pos))
-            || getAttachedSigns(world, pos).stream()
-                .filter(AttachedSignInfo::isPrivate)
-                .allMatch(sign -> sign.isPreviewOwner(player));
+        if (!isLockableBlock(world.getBlockState(pos))) return true;
+        List<AttachedSignInfo> signs = getAttachedSigns(world, pos);
+        return isPrivateChest(signs)
+            ? signs.stream().filter(AttachedSignInfo::isPrivate).allMatch(sign -> sign.isPreviewOwner(player))
+            : shopAllows(world, pos, player.getUUID());
+    }
+
+    // A null actor represents automation. Check both halves, including when clicked from the far side.
+    private static boolean shopAllows(Level world, BlockPos pos, UUID actor) {
+        BlockState state = world.getBlockState(pos);
+        if (!isChest(state) && !state.is(Blocks.BARREL)) return true;
+        for (BlockPos part : getLockableParts(world, pos)) {
+            if (world.getBlockEntity(part.above()) instanceof ShopLink shop
+                && part.equals(shop.chestLock$stockPos())
+                && (actor == null || !actor.equals(shop.chestLock$ownerId()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Called only inside TradeShopBlockEntity.getContainer, after CommonProtection checks.
+    public static Container shopStock(Level world, BlockPos pos, NameAndId owner,
+                                      java.util.function.Supplier<Container> vanilla) {
+        BlockState state = world.getBlockState(pos);
+        if (!isChest(state) && !state.is(Blocks.BARREL)) return vanilla.get();
+        List<AttachedSignInfo> signs = getAttachedSigns(world, pos);
+        if (isPrivateChest(signs)) {
+            if (owner == null || signs.stream().filter(AttachedSignInfo::isPrivate)
+                .anyMatch(sign -> !sign.matchesOwner(owner))) return null;
+        } else {
+            if (shopAllows(world, pos, null)) return vanilla.get();
+            if (owner == null || !shopAllows(world, pos, owner.id())) return null;
+        }
+        // Never expose this inventory to generic hopper lookups, even during a sale.
+        if (state.getBlock() instanceof ChestBlock chest) {
+            return ChestBlock.getContainer(chest, state, world, pos, true);
+        }
+        return world.getBlockEntity(pos) instanceof Container stock ? stock : null;
     }
 
     public static boolean isAutomationProtectedInventory(Level world, BlockPos pos) {
@@ -418,7 +472,7 @@ public class SimpleServerMod implements ModInitializer {
         }
 
         List<AttachedSignInfo> signs = getAttachedSigns(world, pos);
-        return isPrivateChest(signs) && !allowsRedstone(signs);
+        return isPrivateChest(signs) ? !allowsRedstone(signs) : !shopAllows(world, pos, null);
     }
 
     private static void watchOwnerSign(ServerPlayer player, Level world, BlockPos signPos, String ownerName) {
@@ -912,6 +966,12 @@ public class SimpleServerMod implements ModInitializer {
 
         private String ownerName() {
             return lines.size() >= 2 ? lines.get(1) : "";
+        }
+
+        private boolean matchesOwner(NameAndId owner) {
+            String uuid = userUuids.get(normalizePlayerName(ownerName()));
+            return uuid != null ? owner.id().toString().equalsIgnoreCase(uuid)
+                : !ownerName().isBlank() && ownerName().equalsIgnoreCase(owner.name());
         }
 
         private boolean isPreviewOwner(ServerPlayer player) {

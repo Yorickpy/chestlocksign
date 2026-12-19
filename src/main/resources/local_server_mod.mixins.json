@@ -3,6 +3,7 @@
   "package": "fr.yorick.localservermod.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "UniversalShopMixin",
     "DoorBlockMixin",
     "ExplosionImplMixin",
     "HopperBlockEntityMixin",
