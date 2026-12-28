@@ -6,14 +6,20 @@ Chest SignLock is a server-side Fabric mod for Minecraft 26.2. It lets players l
 
 | Minecraft | Development branch | Java | Available loader |
 | --- | --- | --- | --- |
-| 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric |
-| 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric |
-| 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric |
-| 1.21.11 | [mc/1.21.11](https://github.com/Yorickpy/chestlocksign/tree/mc/1.21.11) | 21 | Fabric |
+| 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric, Forge |
+| 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric, Forge |
+| 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric, Forge |
+| 1.21.11 | [mc/1.21.11](https://github.com/Yorickpy/chestlocksign/tree/mc/1.21.11) | 21 | Fabric, Forge |
 
-Forge and NeoForge are planned. Each branch has its own features and mod version.
+NeoForge is planned. Each branch has its own features and mod version.
 Open [Build](https://github.com/Yorickpy/chestlocksign/actions/workflows/build.yml) and select the correct branch to download a development build.
 See the [development guide](CONTRIBUTING.md) to start a port or backport a fix.
+
+### Forge
+
+Install the **Forge** JAR for this exact Minecraft version on the host. Use one loader per installation. The Forge build has no Fabric API dependency. It covers vanilla protections. Fabric-specific Servux and Universal Shops integrations are outside this port. Back up your world before changing loaders.
+
+The Forge project is in [loaders/forge](loaders/forge). From that directory, run `.\gradlew.bat -PgameTests clean build runGameTestServer`. The suite covers sign placement and removal, UUID ownership, guests, save/load, double chests, doors, containers, explosions, pistons, hoppers and droppers. Test classes and test data are excluded from the release JAR.
 
 ## Features
 
