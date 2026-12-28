@@ -25,6 +25,9 @@ jobs:
           - loader: fabric
             project: '.'
             java: 21
+          - loader: forge
+            project: loaders/forge
+            java: 21
 
     steps:
       - uses: actions/checkout@v7
@@ -36,9 +39,21 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
-      - name: Build and test
+      - name: Build Fabric
+        if: matrix.loader == 'fabric'
         working-directory: ${{ matrix.project }}
         run: .\gradlew.bat --no-daemon clean build
+
+      - name: Build Forge and verify all eight protection scenarios
+        if: matrix.loader == 'forge'
+        working-directory: ${{ matrix.project }}
+        shell: pwsh
+        run: |
+          .\gradlew.bat --no-daemon --console=plain -PgameTests clean build runGameTestServer | Tee-Object -FilePath scenarios.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Select-String -Path scenarios.log -Pattern 'CHESTLOCK_SCENARIO_PASSED').Count -ne 8) {
+            throw 'Not all Chest SignLock scenarios ran'
+          }
 
       - name: Stage the installable JAR
         id: package
