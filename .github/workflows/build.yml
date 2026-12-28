@@ -34,6 +34,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up ForgeGradle helper JDKs
+        if: matrix.loader == 'forge'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -49,7 +58,7 @@ jobs:
         working-directory: ${{ matrix.project }}
         shell: pwsh
         run: |
-          .\gradlew.bat --no-daemon --console=plain -PgameTests clean build runGameTestServer | Tee-Object -FilePath scenarios.log
+          .\gradlew.bat "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_25_X64,JAVA_HOME" --no-daemon --console=plain -PgameTests clean build runGameTestServer | Tee-Object -FilePath scenarios.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ((Select-String -Path scenarios.log -Pattern 'CHESTLOCK_SCENARIO_PASSED').Count -ne 8) {
             throw 'Not all Chest SignLock scenarios ran'
