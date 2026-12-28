@@ -2,27 +2,68 @@ name: Build
 
 on:
   push:
+    branches: ['**']
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: ${{ matrix.loader }} (Java ${{ matrix.java }})
     runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - loader: fabric
+            project: '.'
+            java: 21
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ matrix.java }}
 
-      - name: Build
-        run: .\gradlew.bat build
+      - name: Build and test
+        working-directory: ${{ matrix.project }}
+        run: .\gradlew.bat --no-daemon clean build
 
-      - name: Upload mod jar
-        uses: actions/upload-artifact@v4
+      - name: Stage the installable JAR
+        id: package
+        shell: pwsh
+        env:
+          LOADER: ${{ matrix.loader }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Get-Content -Raw -LiteralPath gradle.properties | ConvertFrom-StringData
+          $props = Get-Content -Raw -LiteralPath "$env:PROJECT/gradle.properties" | ConvertFrom-StringData
+          foreach ($key in 'minecraft_version', 'mod_version', 'archives_base_name') {
+            if ($props[$key] -notmatch '^[A-Za-z0-9][A-Za-z0-9.+_-]*$') { throw "Invalid $key" }
+          }
+          $mc = $props.minecraft_version
+          if ($mc -ne $root.minecraft_version) { throw "Expected Minecraft $($root.minecraft_version), got $mc" }
+          $jar = "$($props.archives_base_name)-$($props.mod_version)"
+          $name = "chest-locksign-$($props.mod_version)-$env:LOADER-mc$mc"
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item -LiteralPath "$env:PROJECT/build/libs/$jar.jar" -Destination "dist/$name.jar"
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - name: Upload ${{ steps.package.outputs.name }}
+        uses: actions/upload-artifact@v7
         with:
-          name: chest-signlock
-          path: build/libs/*.jar
+          name: ${{ steps.package.outputs.name }}
+          path: dist/${{ steps.package.outputs.name }}.jar
+          if-no-files-found: error
