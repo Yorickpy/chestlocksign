@@ -4,6 +4,19 @@ Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.3. It lets 
 
 Install it on the host only. It works on dedicated servers as well as singleplayer worlds shared through LAN or e4mc. Joining players do not need Chest SignLock or Fabric API on their own clients.
 
+## Minecraft versions
+
+| Minecraft | Development branch | Java | Available loader |
+| --- | --- | --- | --- |
+| 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric |
+| 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric |
+| 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric |
+| 1.21.11 | [mc/1.21.11](https://github.com/Yorickpy/chestlocksign/tree/mc/1.21.11) | 21 | Fabric |
+
+Forge and NeoForge are planned. Each branch has its own features and mod version.
+Open [Build](https://github.com/Yorickpy/chestlocksign/actions/workflows/build.yml) and select the correct branch to download a development build.
+See the [development guide](CONTRIBUTING.md) to start a port or backport a fix.
+
 ## Features
 
 - Lockable blocks: chests, trapped chests, barrels, shulker boxes, dispensers, droppers, furnaces, blast furnaces, smokers, lecterns, beacons and all doors.
@@ -57,11 +70,7 @@ Build the mod:
 .\gradlew.bat build
 ```
 
-The jar is generated in:
-
-```text
-build/libs/chest-locksign-0.2.2.jar
-```
+The installable JAR is generated in `build/libs/` using the name and version from `gradle.properties`.
 
 For the local server workflow used during development:
 
