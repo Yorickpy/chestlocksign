@@ -8,6 +8,7 @@ Install it on the host only. It works on dedicated servers as well as singleplay
 
 | Minecraft | Development branch | Java | Available loader |
 | --- | --- | --- | --- |
+| 26.4.1 | [mc/26.4.1](https://github.com/Yorickpy/chestlocksign/tree/mc/26.4.1) | 25 | Fabric |
 | 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric, Forge |
 | 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric, Forge |
 | 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric, Forge |
