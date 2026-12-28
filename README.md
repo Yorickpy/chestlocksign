@@ -1,6 +1,6 @@
 # Chest SignLock
 
-Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.4. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
+Chest SignLock is a server-authoritative Fabric mod for Minecraft 26.4.1. It lets players lock containers and doors with signs, using a familiar `[Private]` / `[More Users]` format.
 
 Install it on the host only. It works on dedicated servers as well as singleplayer worlds shared through LAN or e4mc. Joining players do not need Chest SignLock or Fabric API on their own clients.
 
@@ -8,14 +8,21 @@ Install it on the host only. It works on dedicated servers as well as singleplay
 
 | Minecraft | Development branch | Java | Available loader |
 | --- | --- | --- | --- |
-| 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric |
-| 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric |
-| 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric |
-| 1.21.11 | [mc/1.21.11](https://github.com/Yorickpy/chestlocksign/tree/mc/1.21.11) | 21 | Fabric |
+| 26.4.1 | [mc/26.4.1](https://github.com/Yorickpy/chestlocksign/tree/mc/26.4.1) | 25 | Fabric |
+| 26.4 | [main](https://github.com/Yorickpy/chestlocksign/tree/main) | 25 | Fabric, Forge |
+| 26.3 | [mc/26.3](https://github.com/Yorickpy/chestlocksign/tree/mc/26.3) | 25 | Fabric, Forge |
+| 26.2 | [mc/26.2](https://github.com/Yorickpy/chestlocksign/tree/mc/26.2) | 25 | Fabric, Forge |
+| 1.21.11 | [mc/1.21.11](https://github.com/Yorickpy/chestlocksign/tree/mc/1.21.11) | 21 | Fabric, Forge |
 
-Forge and NeoForge are planned. Each branch has its own features and mod version.
+NeoForge is planned. Each branch has its own features and mod version.
 Open [Build](https://github.com/Yorickpy/chestlocksign/actions/workflows/build.yml) and select the correct branch to download a development build.
 See the [development guide](CONTRIBUTING.md) to start a port or backport a fix.
+
+## Fabric 26.4.1
+
+Use Java 25 and Fabric Loader 0.20.1 or later. This build was tested with Fabric API 0.170.1+26.4.1. Back up your world before upgrading. An existing player UUID on a protection sign takes precedence over a matching username.
+
+Build with `.\gradlew.bat clean build`, then run `.\gradlew.bat -p gametest runGameTest`. The test project loads the built JAR and checks eight protection scenarios on a dedicated test server.
 
 ## Features
 

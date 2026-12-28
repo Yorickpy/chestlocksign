@@ -36,9 +36,18 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
-      - name: Build and test
+      - name: Build Fabric
         working-directory: ${{ matrix.project }}
         run: .\gradlew.bat --no-daemon clean build
+
+      - name: Run the eight Fabric protection scenarios against the built JAR
+        shell: pwsh
+        run: |
+          .\gradlew.bat --no-daemon --console=plain -p gametest runGameTest | Tee-Object -FilePath scenarios.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Select-String -Path scenarios.log -Pattern 'CHESTLOCK_SCENARIO_PASSED').Count -ne 8) {
+            throw 'Not all Chest SignLock scenarios ran'
+          }
 
       - name: Stage the installable JAR
         id: package

@@ -834,7 +834,7 @@ public class SimpleServerMod implements ModInitializer {
             }
 
             String key = normalizePlayerName(player.getName().getString());
-            if (player.getUUID().toString().equals(sign.userUuids().get(key))) {
+            if (sign.userUuids().containsKey(key)) {
                 continue;
             }
 
@@ -870,7 +870,7 @@ public class SimpleServerMod implements ModInitializer {
     }
 
     private static String normalizePlayerName(String playerName) {
-        return playerName.toLowerCase();
+        return playerName.toLowerCase(java.util.Locale.ROOT);
     }
 
     private static String formatBlockPos(BlockPos pos) {
@@ -906,7 +906,8 @@ public class SimpleServerMod implements ModInitializer {
                 .map(SimpleServerMod::normalizePlayerName)
                 .map(userUuids::get)
                 .anyMatch(uuid -> playerUuid.equalsIgnoreCase(uuid));
-            return uuidMatches || hasPlayerName(player.getName().getString());
+            String name = player.getName().getString();
+            return uuidMatches || (!userUuids.containsKey(normalizePlayerName(name)) && hasPlayerName(name));
         }
 
         private List<String> userNames() {
@@ -929,8 +930,8 @@ public class SimpleServerMod implements ModInitializer {
 
         private boolean isOwner(ServerPlayer player) {
             String ownerUuid = userUuids.get(normalizePlayerName(ownerName()));
-            return (ownerUuid != null && player.getUUID().toString().equalsIgnoreCase(ownerUuid))
-                || ownerName().equalsIgnoreCase(player.getName().getString());
+            return ownerUuid != null ? player.getUUID().toString().equalsIgnoreCase(ownerUuid)
+                : ownerName().equalsIgnoreCase(player.getName().getString());
         }
 
         private String formattedText() {

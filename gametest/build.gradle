@@ -1,0 +1,24 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+def props = new Properties()
+file('../gradle.properties').withInputStream { props.load(it) }
+def modJar = file("../build/libs/${props.archives_base_name}-${props.mod_version}.jar")
+dependencies {
+    minecraft "com.mojang:minecraft:${props.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${props.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${props.fabric_api_version}"
+    implementation files(modJar)
+}
+loom {
+    runs {
+        gameTest {
+            server()
+            name 'Chest SignLock game tests'
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=reports/tests.xml'
+            runDir 'run'
+        }
+    }
+}
