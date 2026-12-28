@@ -22,9 +22,9 @@ GitHub Actions builds each enabled loader on branch pushes and pull requests. To
 
 ## Add a loader
 
-1. Check that the loader supports the target Minecraft version. Create a self-contained Gradle project in `loaders/forge/` or `loaders/neoforge/` with its own wrapper, build files, metadata and source tree. Leave the root Fabric build independent.
+1. Check that the loader supports the target Minecraft version. Create a self-contained Gradle project such as `loaders/neoforge/` with its own wrapper, build files, metadata and source tree. Leave the root Fabric build independent.
 2. Set `minecraft_version`, `mod_version` and `archives_base_name` in the project's `gradle.properties`. Match the root Minecraft version. The build must produce `build/libs/<archives_base_name>-<mod_version>.jar`.
-3. Once the project builds, append a row under `jobs.build.strategy.matrix.include` in [build.yml](.github/workflows/build.yml). For example, a NeoForge project using Java 25 would add the following row.
+3. Once the project builds, add its build step and append a row under `jobs.build.strategy.matrix.include` in [build.yml](.github/workflows/build.yml). For example, a NeoForge project using Java 25 would add the following row.
 
    ```yaml
    - loader: neoforge

@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "fr.yorick.localservermod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DoorBlockMixin",
+    "ExplosionImplMixin",
+    "HopperBlockEntityMixin",
+    "InsertIntoContainerDispenseBehaviorMixin",
+    "MoveItemsTaskMixin",
+    "PistonBlockMixin",
+    "PistonHandlerMixin",
+    "BlockEntityTagQueryMixin",
+    "DropperMixin",
+    "SignDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8.7"
+}
